@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ba-main-m-py07-r1-config
+  namespace: deployflow-test
+  labels:
+    app.kubernetes.io/name: ba-main-m-py07-r1
+    app.kubernetes.io/managed-by: deployflow
+    app.kubernetes.io/instance: fd4999af-98fa-46cc-bb17-4bc5b6e83d41
+data:
+  PORT: '8207'
+  HOST: 0.0.0.0
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTHONUNBUFFERED: '1'
