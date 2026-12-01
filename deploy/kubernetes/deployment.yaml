@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ba-main-m-py07-r1
+  namespace: deployflow-test
+  labels: &id001
+    app.kubernetes.io/name: ba-main-m-py07-r1
+    app.kubernetes.io/managed-by: deployflow
+    app.kubernetes.io/instance: fd4999af-98fa-46cc-bb17-4bc5b6e83d41
+spec:
+  replicas: 1
+  selector:
+    matchLabels: *id001
+  template:
+    metadata:
+      labels: *id001
+      annotations:
+        deployflow.io/config-sha256: 47ef64f018d5f886776e174fe162ea0bb6e26984edcc7003f323c27bf0796ddd
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: ba-main-m-py07-r1
+        image: ghcr.io/damibegud/m-py07-calibration-log:d6fe8d65853bf52ddded24659f30a6c93cea3c0a
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8207
+          name: http
+        envFrom:
+        - configMapRef:
+            name: ba-main-m-py07-r1-config
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: ba-main-m-py07-r1-pg
+              key: DATABASE_URL
+        resources:
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 100m
+            memory: 128Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        readinessProbe:
+          httpGet:
+            path: /health/ready
+            port: http
+        livenessProbe:
+          httpGet:
+            path: /health/live
+            port: http
+        startupProbe:
+          httpGet:
+            path: /health/live
+            port: http
+          failureThreshold: 15
+          periodSeconds: 5
